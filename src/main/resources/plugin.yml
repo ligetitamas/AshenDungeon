@@ -2,3 +2,7 @@ name: AshenDungeon
 version: '1.0'
 main: me.ltommi.ashenDungeon.Main
 api-version: '1.21'
+commands:
+  dungeon:
+    description: Dungeon commands
+    usage: /<command>
