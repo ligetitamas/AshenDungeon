@@ -6,3 +6,5 @@ commands:
   dungeon:
     description: Dungeon commands
     usage: /<command>
+depend:
+  - MythicMobs

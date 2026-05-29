@@ -1,0 +1,167 @@
+world: "dungeon"
+waves:
+  1:
+    teleport:
+      x: 100
+      y: 65
+      z: 200
+
+    spawns:
+      - mob: "zombie_warrior"
+        batch: 1
+        x: 110
+        y: 65
+        z: 205
+
+      - mob: "zombie_warrior"
+        batch: 1
+        x: 112
+        y: 65
+        z: 207
+
+      - mob: "skeleton_archer"
+        batch: 2
+        x: 115
+        y: 65
+        z: 210
+
+  2:
+    teleport:
+      x: 120
+      y: 65
+      z: 200
+
+    spawns:
+      - mob: "skeleton_archer"
+        batch: 1
+        x: 125
+        y: 65
+        z: 205
+
+      - mob: "zombie_warrior"
+        batch: 1
+        x: 127
+        y: 65
+        z: 207
+
+      - mob: "elite_zombie"
+        batch: 2
+        x: 129
+        y: 65
+        z: 209
+
+      - mob: "skeleton_archer"
+        batch: 3
+        x: 131
+        y: 65
+        z: 211
+
+  3:
+    teleport:
+      x: 140
+      y: 65
+      z: 200
+
+    spawns:
+      - mob: "elite_zombie"
+        batch: 1
+        x: 145
+        y: 65
+        z: 205
+
+      - mob: "elite_skeleton"
+        batch: 1
+        x: 147
+        y: 65
+        z: 207
+
+      - mob: "skeleton_archer"
+        batch: 2
+        x: 149
+        y: 65
+        z: 209
+
+      - mob: "elite_zombie"
+        batch: 2
+        x: 151
+        y: 65
+        z: 211
+
+      - mob: "elite_skeleton"
+        batch: 3
+        x: 153
+        y: 65
+        z: 213
+
+  4:
+    teleport:
+      x: 160
+      y: 65
+      z: 200
+
+    spawns:
+      - mob: "elite_skeleton"
+        batch: 1
+        x: 165
+        y: 65
+        z: 205
+
+      - mob: "elite_zombie"
+        batch: 1
+        x: 167
+        y: 65
+        z: 207
+
+      - mob: "elite_skeleton"
+        batch: 2
+        x: 169
+        y: 65
+        z: 209
+
+      - mob: "elite_zombie"
+        batch: 2
+        x: 171
+        y: 65
+        z: 211
+
+      - mob: "mini_boss"
+        batch: 3
+        x: 173
+        y: 65
+        z: 213
+  boss:
+    teleport:
+      x: 160
+      y: 65
+      z: 200
+
+    spawns:
+      - mob: "elite_skeleton"
+        batch: 1
+        x: 165
+        y: 65
+        z: 205
+
+      - mob: "elite_zombie"
+        batch: 1
+        x: 167
+        y: 65
+        z: 207
+
+      - mob: "elite_skeleton"
+        batch: 2
+        x: 169
+        y: 65
+        z: 209
+
+      - mob: "elite_zombie"
+        batch: 2
+        x: 171
+        y: 65
+        z: 211
+
+      - mob: "mini_boss"
+        batch: 3
+        x: 173
+        y: 65
+        z: 213

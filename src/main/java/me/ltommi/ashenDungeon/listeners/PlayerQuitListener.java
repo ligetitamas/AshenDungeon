@@ -10,17 +10,15 @@ import java.util.UUID;
 
 public class PlayerQuitListener implements Listener {
 
-    private final Main plugin;
+    private final DungeonSession session;
 
-    public PlayerQuitListener(Main plugin) {
-        this.plugin = plugin;
+    public PlayerQuitListener(DungeonSession session) {
+        this.session = session;
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
-
-        DungeonSession session = plugin.getDungeonManager().getSession();
 
         session.removePlayer(uuid);
     }

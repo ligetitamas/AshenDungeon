@@ -1,16 +1,16 @@
 package me.ltommi.ashenDungeon.commands;
 
-import me.ltommi.ashenDungeon.DungeonManager;
+import me.ltommi.ashenDungeon.DungeonSession;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class DungeonCommand implements CommandExecutor {
-    private DungeonManager dungeonManager;
+    private DungeonSession session;
 
-    public DungeonCommand(DungeonManager dungeonManager){
-        this.dungeonManager = dungeonManager;
+    public DungeonCommand(DungeonSession session){
+        this.session = session;
     }
 
     @Override
@@ -23,11 +23,11 @@ public class DungeonCommand implements CommandExecutor {
 
         if(args.length == 1){
             if(args[0].equals("join")) {
-                dungeonManager.getSession().addPlayer(player.getUniqueId());
+                session.addPlayer(player.getUniqueId());
                 return true;
             }
             if(args[0].equals("leave")) {
-                dungeonManager.getSession().removePlayer(player.getUniqueId());
+                session.removePlayer(player.getUniqueId());
                 return true;
             }
         }

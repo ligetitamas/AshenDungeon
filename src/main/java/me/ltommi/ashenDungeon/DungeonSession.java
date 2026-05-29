@@ -13,10 +13,12 @@ import java.util.UUID;
 
 public class DungeonSession {
 
+    private DungeonRun run = null;
+
     private final Set<UUID> players;
     private DungeonState state;
     private BukkitTask countdownTask;
-    private static final int COUNTDOWN_TIME = 60;
+    private static final int COUNTDOWN_TIME = 5;
     private int countdown;
 
     public DungeonSession(){
@@ -41,8 +43,10 @@ public class DungeonSession {
         if(players.isEmpty()) reset();
     }
 
-    private void reset(){
+    public void reset(){
         players.clear();
+        if (run!=null) run.reset();
+        run = null;
         state = DungeonState.EMPTY;
         cancelCountdown();
     }
@@ -62,8 +66,6 @@ public class DungeonSession {
                 Player player = Bukkit.getPlayer(uuid);
                 showCountdown(player);
             }
-
-
 
             if (countdown <= 0) {
                 countdownTask.cancel();
@@ -96,7 +98,8 @@ public class DungeonSession {
             );
         }
 
-        reset();
+        run = new DungeonRun(players,this);
+        run.start();
     }
 
     private void showCountdown(Player player){
@@ -116,6 +119,16 @@ public class DungeonSession {
                 1.0f,
                 1.0f
         );
+    }
+
+    public void setState(DungeonState state){
+        this.state = state;
+    }
+    public DungeonState getState(){
+        return state;
+    }
+    public DungeonRun getRun(){
+        return run;
     }
 }
 
