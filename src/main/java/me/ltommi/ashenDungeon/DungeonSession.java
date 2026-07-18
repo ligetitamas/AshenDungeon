@@ -40,7 +40,10 @@ public class DungeonSession {
     public void removePlayer(UUID player){
         players.remove(player);
 
-        if(players.isEmpty()) reset();
+        if(players.isEmpty()){
+            state = DungeonState.ENDING;
+            reset();
+        }
     }
 
     public void reset(){

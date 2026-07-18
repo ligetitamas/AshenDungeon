@@ -179,10 +179,11 @@ public class DungeonRun {
     public void registerMob(UUID id){
         aliveMobs.add(id);
     }
+
     public void unregisterMob(UUID id){
         aliveMobs.remove(id);
 
-        if(isWaveComplete(currentWave)){
+        if(isWaveComplete(currentWave) && session.getState()!= DungeonState.ENDING){
             if(session.getState()== DungeonState.BOSS_WAVE){
                 finishBoss();
             }
@@ -199,9 +200,7 @@ public class DungeonRun {
         return false;
     }
     public void clearMobs(){
-        Bukkit.getLogger().info("wroooom");
-        for(UUID mob : aliveMobs){
-            Bukkit.getLogger().info("mob");
+        for(UUID mob : new HashSet<>(aliveMobs)){
             LivingEntity entity = (LivingEntity)Bukkit.getEntity(mob);
             entity.setHealth(0);
         }
