@@ -45,6 +45,9 @@ public class DungeonSession {
             reset();
         }
     }
+    public Set<UUID> getPlayers(){
+        return players;
+    }
 
     public void reset(){
         players.clear();

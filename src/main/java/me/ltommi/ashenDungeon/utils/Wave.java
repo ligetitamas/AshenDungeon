@@ -7,6 +7,8 @@ import me.ltommi.ashenDungeon.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitTask;
@@ -86,11 +88,30 @@ public class Wave {
 
     }
 
+    private boolean isSafeSpawn(Location loc) {
+        Block feet = loc.getBlock();
+        Block head = feet.getRelative(BlockFace.UP);
+        Block ground = feet.getRelative(BlockFace.DOWN);
+
+        return ground.getType().isSolid()
+                && feet.isPassable()
+                && head.isPassable();
+    }
+
     private void spawnMob(MobSpawn spawn) {
         try {
+            Location loc = null;
+
+            double radius = 1.5;
+            do {
+                double offsetX = (Math.random() * 2 - 1) * radius;
+                double offsetZ = (Math.random() * 2 - 1) * radius;
+                loc = spawn.getLocation().clone().add(offsetX, 0, offsetZ);
+            }while(!isSafeSpawn(loc));
+
             LivingEntity entity = (LivingEntity) MythicBukkit.inst()
                     .getAPIHelper()
-                    .spawnMythicMob(spawn.getMobId(), spawn.getLocation(), 1);
+                    .spawnMythicMob(spawn.getMobId(), loc, 1);
             UUID id = entity.getUniqueId();
             dungeonRun.registerMob(id);
         } catch (InvalidMobTypeException e) {

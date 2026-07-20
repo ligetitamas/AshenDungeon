@@ -1,12 +1,12 @@
 package me.ltommi.ashenDungeon.listeners;
 
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
-import me.ltommi.ashenDungeon.DungeonRun;
 import me.ltommi.ashenDungeon.DungeonSession;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Mob;
+import me.ltommi.ashenDungeon.utils.Keys;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.UUID;
 
@@ -21,7 +21,12 @@ public class MobDeathListener implements Listener {
     public void onMobDeath(MythicMobDeathEvent event) {
         if (session.getRun() == null) return;
 
-        UUID id = event.getEntity().getUniqueId();
+        LivingEntity entity = (LivingEntity)event.getEntity();
+        UUID id = entity.getUniqueId();
+
+        if (entity.getPersistentDataContainer().has(Keys.CLEANUP, PersistentDataType.BYTE)) {
+            event.getDrops().clear();
+        }
 
         session.getRun().unregisterMob(id);
     }

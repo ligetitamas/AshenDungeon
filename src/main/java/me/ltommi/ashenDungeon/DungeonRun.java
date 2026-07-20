@@ -1,15 +1,18 @@
 package me.ltommi.ashenDungeon;
 
 import me.ltommi.ashenDungeon.utils.DungeonState;
+import me.ltommi.ashenDungeon.utils.Keys;
 import me.ltommi.ashenDungeon.utils.Wave;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
@@ -21,7 +24,6 @@ public class DungeonRun {
 
     private final HashMap<Integer ,Wave> waves = new HashMap<Integer, Wave>();
     private final Wave bossWave;
-    private final Set<UUID> players;
     private final DungeonSession session;
 
     private BukkitTask countdownTask;
@@ -30,7 +32,6 @@ public class DungeonRun {
     private Wave currentWave;
 
     public DungeonRun(Set<UUID> players, DungeonSession session) {
-        this.players = new HashSet<>(players);
         this.session = session;
 
         this.dungeonWorld = Bukkit.getWorld(ConfigLoader.load().getString("world"));
@@ -67,7 +68,7 @@ public class DungeonRun {
         session.setState(DungeonState.WAVE_RUNNING);
         currentWave = waves.get(wave);
 
-        for(UUID player : players){
+        for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).teleport(currentWave.getTeleportLocation());
         }
         countdown(()-> currentWave.spawn());
@@ -78,7 +79,7 @@ public class DungeonRun {
     private void startBoss() {
         session.setState(DungeonState.BOSS_WAVE);
 
-        for(UUID player : players){
+        for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).teleport(bossWave.getTeleportLocation());
         }
 
@@ -87,7 +88,7 @@ public class DungeonRun {
     }
 
     public void completeWave() {
-        for(UUID player : players){
+        for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).sendMessage("Kövi wave");
         }
 
@@ -97,7 +98,7 @@ public class DungeonRun {
     public void finishBoss() {
         session.setState(DungeonState.ENDING);
 
-        for(UUID player : players){
+        for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).sendMessage("Nyertél");
         }
 
@@ -145,7 +146,7 @@ public class DungeonRun {
                             return;
                         }
 
-                        for(UUID player : players){
+                        for(UUID player :session.getPlayers()){
                             showCountdown(Bukkit.getPlayer(player), timeLeft);
                         }
 
@@ -183,6 +184,11 @@ public class DungeonRun {
     public void unregisterMob(UUID id){
         aliveMobs.remove(id);
 
+        if (aliveMobs.size() <= 5) {
+            aliveMobs.removeIf(uuid -> Bukkit.getEntity(uuid) == null);
+        }
+
+
         if(isWaveComplete(currentWave) && session.getState()!= DungeonState.ENDING){
             if(session.getState()== DungeonState.BOSS_WAVE){
                 finishBoss();
@@ -194,7 +200,7 @@ public class DungeonRun {
     }
 
     private boolean isWaveComplete(Wave wave){
-        if(!players.isEmpty() && wave.getIsSpawningFinished() && aliveMobs.isEmpty() ){
+        if(!session.getPlayers().isEmpty() && wave.getIsSpawningFinished() && aliveMobs.isEmpty() ){
             return true;
         }
         return false;
@@ -202,7 +208,17 @@ public class DungeonRun {
     public void clearMobs(){
         for(UUID mob : new HashSet<>(aliveMobs)){
             LivingEntity entity = (LivingEntity)Bukkit.getEntity(mob);
+            entity.getPersistentDataContainer().set(
+                    Keys.CLEANUP,
+                    PersistentDataType.BYTE,
+                    (byte) 1
+            );
+
             entity.setHealth(0);
         }
+    }
+
+    public Set<UUID> getAliveMobs() {
+        return aliveMobs;
     }
 }
