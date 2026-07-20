@@ -4,10 +4,7 @@ import me.ltommi.ashenDungeon.utils.DungeonState;
 import me.ltommi.ashenDungeon.utils.Keys;
 import me.ltommi.ashenDungeon.utils.Wave;
 import net.md_5.bungee.api.ChatColor;
-import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
@@ -28,6 +25,7 @@ public class DungeonRun {
 
     private BukkitTask countdownTask;
     private Set<UUID> aliveMobs = new HashSet<>();
+    private final Map<UUID, Location> returnLocations = new HashMap<>();
     private int wave = 0;
     private Wave currentWave;
 
@@ -48,6 +46,9 @@ public class DungeonRun {
 
     public void start() {
         session.setState(DungeonState.STARTED);
+        for(UUID player : session.getPlayers()){
+            savePlayerLocation(Bukkit.getPlayer(player));
+        }
         nextWave();
     }
 
@@ -100,6 +101,7 @@ public class DungeonRun {
 
         for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).sendMessage("Nyertél");
+            restorePlayerLocation(Bukkit.getPlayer(player));
         }
 
         end();
@@ -218,7 +220,18 @@ public class DungeonRun {
         }
     }
 
-    public Set<UUID> getAliveMobs() {
-        return aliveMobs;
+    public void savePlayerLocation(Player player) {
+        returnLocations.put(
+                player.getUniqueId(),
+                player.getLocation().clone()
+        );
+    }
+
+    public void restorePlayerLocation(Player player) {
+        Location loc = returnLocations.remove(player.getUniqueId());
+
+        if (loc != null) {
+            player.teleport(loc);
+        }
     }
 }
