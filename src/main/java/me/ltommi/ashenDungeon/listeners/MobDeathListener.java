@@ -24,10 +24,6 @@ public class MobDeathListener implements Listener {
         LivingEntity entity = (LivingEntity)event.getEntity();
         UUID id = entity.getUniqueId();
 
-        if (entity.getPersistentDataContainer().has(Keys.CLEANUP, PersistentDataType.BYTE)) {
-            event.getDrops().clear();
-        }
-
         session.getRun().unregisterMob(id);
     }
 }

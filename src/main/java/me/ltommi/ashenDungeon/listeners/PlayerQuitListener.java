@@ -21,5 +21,7 @@ public class PlayerQuitListener implements Listener {
         UUID uuid = event.getPlayer().getUniqueId();
 
         session.removePlayer(uuid);
+
+        Main.getInstance().getCache().save(uuid);
     }
 }

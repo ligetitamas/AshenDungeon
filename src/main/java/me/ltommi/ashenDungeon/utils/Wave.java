@@ -19,6 +19,7 @@ public class Wave {
 
     private static final int BATCH_INTERVAL= 20;
     private boolean isSpawningFinished = false;
+    private int index;
 
 
     private final Location teleportLocation;
@@ -27,9 +28,10 @@ public class Wave {
     private ArrayList<BukkitTask> countdownTasks = new ArrayList<>();
     private DungeonRun dungeonRun;
 
-    public Wave(ConfigurationSection section, World world, DungeonRun dungeonRun) {
+    public Wave(ConfigurationSection section, int index, World world, DungeonRun dungeonRun) {
 
         ConfigurationSection tpSection = section.getConfigurationSection("teleport");
+        this.index = index;
 
         this.teleportLocation = new Location(
                 world,
@@ -125,6 +127,9 @@ public class Wave {
         for ( BukkitTask task : countdownTasks){
             if(task!=null) task.cancel();
         }
+    }
+    public int getIndex(){
+        return index;
     }
 }
 

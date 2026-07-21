@@ -1,5 +1,6 @@
 package me.ltommi.ashenDungeon;
 
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenDungeon.utils.DungeonState;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
@@ -18,7 +19,7 @@ public class DungeonSession {
     private final Set<UUID> players;
     private DungeonState state;
     private BukkitTask countdownTask;
-    private static final int COUNTDOWN_TIME = 5;
+    private static final int COUNTDOWN_TIME = 60;
     private int countdown;
 
     public DungeonSession(){
@@ -27,21 +28,38 @@ public class DungeonSession {
     }
 
     public void addPlayer(UUID player){
-        if(state != DungeonState.EMPTY && state != DungeonState.COUNTDOWN) return;
+        if(state != DungeonState.EMPTY && state != DungeonState.COUNTDOWN) {
+            Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&cSikertelen csatlakozás. A dungeon már elindult!"));
+            return;
+        }
+
+        if(players.contains(player)){
+            Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&cMár csatlakoztál a dungeonhöz!"));
+            return;
+        }
 
         players.add(player);
 
         if(state == DungeonState.EMPTY){
-            state = DungeonState.COUNTDOWN;
             startCountdown();
         }
     }
 
     public void removePlayer(UUID player){
+        if(!players.contains(player)){
+            Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&cSikertelen kilépés. Nem vagy a dungeonben!"));
+            return;
+        }
+
         players.remove(player);
 
+        Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aElhagytad a dungeont."));
+
+        if(state == DungeonState.NORMAL_WAVE || state == DungeonState.BOSS_WAVE){
+            run.restorePlayerLocation(Bukkit.getPlayer(player));
+        }
+
         if(players.isEmpty()){
-            state = DungeonState.ENDING;
             reset();
         }
     }
@@ -58,6 +76,9 @@ public class DungeonSession {
     }
 
     private void startCountdown(){
+        state = DungeonState.COUNTDOWN;
+
+        Bukkit.broadcastMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&#FFC971Hamarosan egy új dungeon kör kezdődik! Belépéshez használd a &#FA9358&l/dungeon join &#FFC971parancsot."));
 
         countdown = COUNTDOWN_TIME;
 
@@ -93,18 +114,8 @@ public class DungeonSession {
     }
 
     private void startDungeon(){
-        for (UUID uuid : players) {
-            Player player = Bukkit.getPlayer(uuid);
-            player.sendTitle(
-                    ChatColor.RED+"GOD IS HERE",
-                    "",
-                    0,
-                    20,
-                    10
-            );
-        }
 
-        run = new DungeonRun(players,this);
+        run = new DungeonRun(this);
         run.start();
     }
 
@@ -112,8 +123,8 @@ public class DungeonSession {
         if(countdown%10!=0 && countdown > 10) return;
 
         player.sendTitle(
-                ChatColor.RED+"GOD IS COMING:",
-                ChatColor.RED+""+countdown,
+                ChatColor.RED+"Dungeon indul:",
+                ChatColor.GREEN+""+countdown,
                 0,
                 20,
                 10

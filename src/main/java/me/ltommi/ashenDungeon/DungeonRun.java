@@ -1,5 +1,6 @@
 package me.ltommi.ashenDungeon;
 
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenDungeon.utils.DungeonState;
 import me.ltommi.ashenDungeon.utils.Keys;
 import me.ltommi.ashenDungeon.utils.Wave;
@@ -29,7 +30,11 @@ public class DungeonRun {
     private int wave = 0;
     private Wave currentWave;
 
-    public DungeonRun(Set<UUID> players, DungeonSession session) {
+
+
+    private static final int COUNTDOWN_TIME = 10;
+
+    public DungeonRun(DungeonSession session) {
         this.session = session;
 
         this.dungeonWorld = Bukkit.getWorld(ConfigLoader.load().getString("world"));
@@ -39,15 +44,29 @@ public class DungeonRun {
         loadWaves(config);
         ConfigurationSection bossSection = config.getConfigurationSection("boss");
 
-        bossWave = new Wave(bossSection, dungeonWorld,this);
+        bossWave = new Wave(bossSection, 5, dungeonWorld,this);
 
         this.maxWave = waves.size();
     }
 
     public void start() {
-        session.setState(DungeonState.STARTED);
-        for(UUID player : session.getPlayers()){
-            savePlayerLocation(Bukkit.getPlayer(player));
+        for(UUID uuid : session.getPlayers()){
+            Player player = Bukkit.getPlayer(uuid);
+            savePlayerLocation(player);
+
+            player.sendTitle(
+                    ChatColor.RED+"A SÖTÉTSÉG FELÉBRED",
+                    "",
+                    0,
+                    20,
+                    10
+            );
+            player.playSound(
+                    player.getLocation(),
+                    Sound.BLOCK_SCULK_SHRIEKER_SHRIEK,
+                    1.0f,
+                    1.0f
+            );
         }
         nextWave();
     }
@@ -55,25 +74,29 @@ public class DungeonRun {
     public void nextWave() {
         wave++;
 
-        if (wave > maxWave) {
-            startBoss();
+        if(wave == 1){
+           startWave();
+        }
+        else if(wave > maxWave){
+            countdown(()-> startBoss());
         }
         else{
-            startWave();
+            countdown(()-> startWave());
         }
     }
 
-
-
     private void startWave() {
-        session.setState(DungeonState.WAVE_RUNNING);
+        session.setState(DungeonState.NORMAL_WAVE);
         currentWave = waves.get(wave);
 
         for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).teleport(currentWave.getTeleportLocation());
-        }
-        countdown(()-> currentWave.spawn());
+            showNextLevel(Bukkit.getPlayer(player));
 
+        }
+        Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
+            currentWave.spawn();
+        }, 60L);
 
     }
 
@@ -82,33 +105,49 @@ public class DungeonRun {
 
         for(UUID player : session.getPlayers()){
             Bukkit.getPlayer(player).teleport(bossWave.getTeleportLocation());
+            showBossLevel(Bukkit.getPlayer(player));
         }
+        Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
+            bossWave.spawn();
+        }, 60L);
 
-        countdown(()-> bossWave.spawn());
 
     }
 
     public void completeWave() {
         for(UUID player : session.getPlayers()){
-            Bukkit.getPlayer(player).sendMessage("Kövi wave");
+
+            Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aSikeresen teljesítettétek a szintet!"));
         }
 
         nextWave();
     }
 
     public void finishBoss() {
-        session.setState(DungeonState.ENDING);
 
-        for(UUID player : session.getPlayers()){
-            Bukkit.getPlayer(player).sendMessage("Nyertél");
-            restorePlayerLocation(Bukkit.getPlayer(player));
+        for(UUID uuid : session.getPlayers()){
+            Player player = Bukkit.getPlayer(uuid);
+            player.playSound(
+                    player.getLocation(),
+                    Sound.UI_TOAST_CHALLENGE_COMPLETE,
+                    1.0f,
+                    1.0f
+            );
+            player.sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aGratulálok, legyőztétek a bosst és teljesítettétek a dungeont!"));
+            Main.getInstance().getCache().addCompleted(player.getUniqueId());
+
+            Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
+                restorePlayerLocation(player);
+            }, 300L);
+
+
+
         }
 
         end();
     }
 
     public void end() {
-        session.setState(DungeonState.COMPLETED);
         session.reset();
     }
 
@@ -116,26 +155,26 @@ public class DungeonRun {
         ConfigurationSection waveSection = config.getConfigurationSection("waves");
 
         for (String key : waveSection.getKeys(false)) {
-            waves.put(Integer.parseInt(key), new Wave(waveSection.getConfigurationSection(key),dungeonWorld, this));
+            waves.put(Integer.parseInt(key), new Wave(waveSection.getConfigurationSection(key),Integer.parseInt(key),dungeonWorld, this));
         }
     }
 
     public void reset(){
         if(countdownTask != null) countdownTask.cancel();
-        currentWave.reset();
+        if(currentWave != null) currentWave.reset();
+
         clearMobs();
     }
 
 
     private void countdown(Runnable afterCountdown) {
 
-        final int seconds = 6;
 
         countdownTask = Bukkit.getScheduler().runTaskTimer(
                 Main.getInstance(),
                 new Runnable() {
 
-                    int timeLeft = seconds;
+                    int timeLeft = COUNTDOWN_TIME;
 
                     @Override
                     public void run() {
@@ -155,16 +194,52 @@ public class DungeonRun {
                         timeLeft--;
                     }
                 },
-                0L,
+                20L,
                 20L
         );
     }
+
+    private void showNextLevel(Player player){
+        player.sendTitle(
+                ChatColor.RED+""+currentWave.getIndex(),
+                "",
+                0,
+                20,
+                10
+        );
+
+        player.playSound(
+                player.getLocation(),
+                Sound.ENTITY_PLAYER_LEVELUP,
+                1.0f,
+                1.0f
+        );
+    }
+
+    private void showBossLevel(Player player){
+        player.sendTitle(
+                ChatColor.RED+"UTOLSÓ SZINT",
+                "",
+                0,
+                20,
+                10
+        );
+
+        player.playSound(
+                player.getLocation(),
+                Sound.ITEM_GOAT_HORN_SOUND_6,
+                1.0f,
+                1.0f
+        );
+    }
+
+
 
     private void showCountdown(Player player, int countdown){
         if(countdown%5!=0 && countdown > 5) return;
 
         player.sendTitle(
-                ChatColor.RED+"GOD IS COMING:",
+                ChatColor.RED+"Következő Szint",
                 ChatColor.GREEN+""+countdown,
                 0,
                 20,
@@ -191,7 +266,7 @@ public class DungeonRun {
         }
 
 
-        if(isWaveComplete(currentWave) && session.getState()!= DungeonState.ENDING){
+        if(isWaveComplete(currentWave)){
             if(session.getState()== DungeonState.BOSS_WAVE){
                 finishBoss();
             }
@@ -202,6 +277,8 @@ public class DungeonRun {
     }
 
     private boolean isWaveComplete(Wave wave){
+        Bukkit.getLogger().info(""+wave.getIsSpawningFinished());
+
         if(!session.getPlayers().isEmpty() && wave.getIsSpawningFinished() && aliveMobs.isEmpty() ){
             return true;
         }
@@ -210,13 +287,8 @@ public class DungeonRun {
     public void clearMobs(){
         for(UUID mob : new HashSet<>(aliveMobs)){
             LivingEntity entity = (LivingEntity)Bukkit.getEntity(mob);
-            entity.getPersistentDataContainer().set(
-                    Keys.CLEANUP,
-                    PersistentDataType.BYTE,
-                    (byte) 1
-            );
 
-            entity.setHealth(0);
+            entity.remove();
         }
     }
 
