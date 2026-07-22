@@ -1,5 +1,6 @@
 package me.ltommi.ashenDungeon;
 
+import me.ltommi.ashenCore.modules.ConfigManager;
 import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenDungeon.utils.DungeonState;
 import me.ltommi.ashenDungeon.utils.Keys;
@@ -35,11 +36,12 @@ public class DungeonRun {
     private static final int COUNTDOWN_TIME = 10;
 
     public DungeonRun(DungeonSession session) {
+        YamlConfiguration config = Main.getInstance().getConfigManager().loadConfig("config.yml");
+
         this.session = session;
+        this.dungeonWorld = Bukkit.getWorld(config.getString("world"));
 
-        this.dungeonWorld = Bukkit.getWorld(ConfigLoader.load().getString("world"));
 
-        YamlConfiguration config = ConfigLoader.load();
 
         loadWaves(config);
         ConfigurationSection bossSection = config.getConfigurationSection("boss");

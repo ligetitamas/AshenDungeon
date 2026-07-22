@@ -1,6 +1,7 @@
 package me.ltommi.ashenDungeon;
 
 import me.ltommi.ashenCore.AshenCore;
+import me.ltommi.ashenCore.modules.ConfigManager;
 import me.ltommi.ashenCore.modules.DatabaseManager;
 import me.ltommi.ashenDungeon.commands.DungeonCommand;
 import me.ltommi.ashenDungeon.listeners.MobDeathListener;
@@ -20,6 +21,7 @@ public final class Main extends JavaPlugin {
 
     private DungeonSession session;
     private DatabaseManager db;
+    private ConfigManager configManager;
     private PlayerDataCache cache;
 
     @Override
@@ -31,6 +33,7 @@ public final class Main extends JavaPlugin {
         instance = this;
 
         session = new DungeonSession();
+        configManager = new ConfigManager(this);
 
         db = AshenCore.getInstance().getDatabase();
 
@@ -71,6 +74,10 @@ public final class Main extends JavaPlugin {
 
     public DatabaseManager getDb(){
         return db;
+    }
+
+    public ConfigManager getConfigManager(){
+        return configManager;
     }
 
     public PlayerDataCache getCache(){
