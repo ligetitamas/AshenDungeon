@@ -18,6 +18,8 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         UUID id = event.getEntity().getUniqueId();
+        if(!session.getPlayers().contains(id)) return;
+
         session.removePlayer(id);
     }
 }
