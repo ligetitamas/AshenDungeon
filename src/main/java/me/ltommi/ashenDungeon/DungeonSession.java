@@ -20,6 +20,7 @@ public class DungeonSession {
     private DungeonState state;
     private BukkitTask countdownTask;
     private static final int COUNTDOWN_TIME = 60;
+    private static final int MAX_PLAYERS = 6;
     private int countdown;
 
     public DungeonSession(){
@@ -38,7 +39,14 @@ public class DungeonSession {
             return;
         }
 
+        if(players.size()>= MAX_PLAYERS){
+            Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&cA dungeon megtelt!"));
+            return;
+        }
+
         players.add(player);
+
+        Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aSikeresen csatlakoztál! ["+ players.size()+"/8]"));
 
         if(state == DungeonState.EMPTY){
             startCountdown();
