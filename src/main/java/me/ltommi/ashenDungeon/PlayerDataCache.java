@@ -31,6 +31,10 @@ public class PlayerDataCache {
 
         int completed = result.isEmpty() ? 0 : result.getFirst();
         cache.put(uuid, completed);
+        Bukkit.getLogger().info("[ASHENDUNGEON-DATA] LOAD "+ Bukkit.getPlayer(uuid).getName()+" | wins: "+cache.get(uuid));
+    }
+    public void loadAll() {
+        Bukkit.getOnlinePlayers().forEach(player -> load(player.getUniqueId()));
     }
 
     public void save(UUID uuid) {
@@ -47,6 +51,8 @@ public class PlayerDataCache {
                 completed,
                 completed
         );
+        Bukkit.getLogger().info("[ASHENDUNGEON-DATA] SAVE "+ Bukkit.getPlayer(uuid).getName()+" | wins: "+completed);
+        cache.remove(uuid);
     }
 
     public int getCompleted(UUID uuid) {
@@ -56,5 +62,12 @@ public class PlayerDataCache {
 
     public void addCompleted(UUID uuid) {
         cache.put(uuid, getCompleted(uuid) + 1);
+        Bukkit.getLogger().info("[ASHENDUNGEON-DATA] "+ Bukkit.getPlayer(uuid).getName()+" | wins: "+cache.get(uuid));
+    }
+
+    public void saveAll() {
+        for (UUID uuid : List.copyOf(cache.keySet())) {
+            save(uuid);
+        }
     }
 }

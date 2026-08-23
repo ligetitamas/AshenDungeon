@@ -137,6 +137,7 @@ public class DungeonRun {
             );
             player.sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aGratulálok, legyőztétek a bosst és teljesítettétek a dungeont!"));
             Main.getInstance().getCache().addCompleted(player.getUniqueId());
+            Bukkit.getLogger().info("[ASHENDUNGEON-DATA] ADD "+player.getName());
 
             Bukkit.getScheduler().runTaskLater(Main.getInstance(), () -> {
                 restorePlayerLocation(player);
@@ -279,7 +280,6 @@ public class DungeonRun {
     }
 
     private boolean isWaveComplete(Wave wave){
-        Bukkit.getLogger().info(""+wave.getIsSpawningFinished());
 
         if(!session.getPlayers().isEmpty() && wave.getIsSpawningFinished() && aliveMobs.isEmpty() ){
             return true;

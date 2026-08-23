@@ -4,6 +4,7 @@ import me.ltommi.ashenCore.AshenCore;
 import me.ltommi.ashenCore.modules.ConfigManager;
 import me.ltommi.ashenCore.modules.DatabaseManager;
 import me.ltommi.ashenDungeon.commands.DungeonCommand;
+import me.ltommi.ashenDungeon.commands.tabcomplete.DungeonTabCompleter;
 import me.ltommi.ashenDungeon.listeners.MobDeathListener;
 import me.ltommi.ashenDungeon.listeners.PlayerDeathListener;
 import me.ltommi.ashenDungeon.listeners.PlayerJoinListener;
@@ -51,17 +52,20 @@ public final class Main extends JavaPlugin {
         }
 
         this.getCommand("dungeon").setExecutor(new DungeonCommand(session));
+        this.getCommand("dungeon").setTabCompleter(new DungeonTabCompleter());
 
         Bukkit.getPluginManager().registerEvents(new MobDeathListener(session),this);
         Bukkit.getPluginManager().registerEvents(new PlayerDeathListener(session),this);
         Bukkit.getPluginManager().registerEvents(new PlayerQuitListener(session),this);
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(),this);
+
+        cache.loadAll();
     }
 
     @Override
     public void onDisable() {
         session.reset();
-
+        cache.saveAll();
     }
 
     public static Main getInstance() {

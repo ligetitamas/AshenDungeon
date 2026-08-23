@@ -43,10 +43,13 @@ public class DungeonSession {
             Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&cA dungeon megtelt!"));
             return;
         }
+        for(UUID lobbyPlayer : players){
+            Bukkit.getPlayer(lobbyPlayer).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&a"+Bukkit.getPlayer(player).getName()+" csatlakozott a dungeonbe["+ (players.size()+1)+"/"+MAX_PLAYERS+"]"));
+        }
 
         players.add(player);
 
-        Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aSikeresen csatlakoztál! ["+ players.size()+"/8]"));
+        Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aSikeresen csatlakoztál! ["+ players.size()+"/"+MAX_PLAYERS+"]"));
 
         if(state == DungeonState.EMPTY){
             startCountdown();
@@ -60,6 +63,10 @@ public class DungeonSession {
         }
 
         players.remove(player);
+
+        for(UUID lobbyPlayer : players){
+            Bukkit.getPlayer(lobbyPlayer).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&c"+Bukkit.getPlayer(player).getName()+" kilépett a dungeonből["+ (players.size()+1)+"/"+MAX_PLAYERS+"]"));
+        }
 
         Bukkit.getPlayer(player).sendMessage(TextFormatter.Format("&#2A2B2A&l[ &#FA9358&lDungeon &#2A2B2A&l] &r&aElhagytad a dungeont."));
 
